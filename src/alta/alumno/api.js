@@ -6,17 +6,20 @@ import { API_URL, ErrorApi } from "@comun/api-base.js";
 
 export async function listarProductos() {
   const respuesta = await fetch(`${API_URL}/api/productos/`);
-  // TODO 12. Si la respuesta no es ok, lanzar new ErrorApi(respuesta.status, cuerpo), donde cuerpo es el JSON
-  //          que mandó la API (o null si no mandó JSON). Si es ok, devolver la lista.
+  if (!respuesta.ok) {
+    throw new ErrorApi(respuesta.status, await respuesta.json().catch(() => null));
+  }
   return respuesta.json();
 }
 
 export async function crearProducto(datos, llave) {
-  // TODO 13. POST a `${API_URL}/api/productos/` con:
-  //            - la cabecera "Content-Type": "application/json"
-  //            - la cabecera Authorization: `Token ${llave}` (la llave de la semana 8)
-  //            - el cuerpo: JSON.stringify(datos)
-  //          Si la respuesta no es ok, lanzar ErrorApi con el código y el JSON del error (el 400 de DRF trae
-  //          {"campo": ["mensaje"]}). Si es ok, devolver el producto creado, que ya trae el id que le dio la API.
-  throw new Error("crearProducto: todavía no está hecho (TODO 13)");
+  const respuesta = await fetch(`${API_URL}/api/productos/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Token ${llave}` },
+    body: JSON.stringify(datos),
+  });
+  if (!respuesta.ok) {
+    throw new ErrorApi(respuesta.status, await respuesta.json().catch(() => null));
+  }
+  return respuesta.json();
 }

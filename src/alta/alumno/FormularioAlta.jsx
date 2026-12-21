@@ -54,19 +54,24 @@ export default function FormularioAlta({ llave, onCreado }) {
       setCampos(VACIO);
       setAviso({ tipo: "exito", texto: `Producto guardado: ${nuevo.nombre} (id ${nuevo.id}).` });
     } catch (error) {
-      // errores de la API (Parte 3)
+      if (error instanceof ErrorApi && error.status === 400) {
+        const delServidor = {};
+        for (const [nombre, mensajes] of Object.entries(error.cuerpo ?? {})) {
+          delServidor[nombre] = [].concat(mensajes).join(" ");
+        }
+        setErrores(delServidor);
+        setAviso({ tipo: "error", texto: "La API rechazó el producto: revisen los campos marcados." });
+      } else if (error instanceof ErrorApi && (error.status === 401 || error.status === 403)) {
+        setAviso({ tipo: "error", texto: "Necesitas una llave válida para dar de alta productos." });
+      } else if (error instanceof ErrorApi) {
+        setAviso({ tipo: "error", texto: `La API respondió con un error (${error.status}).` });
+      } else {
+        setAviso({ tipo: "error", texto: "No se pudo conectar con la API." });
+      }
     } finally {
       setEnviando(false);
     }
 
-    // TODO 14. (Parte 3) Qué decir según el error:
-    //         - ErrorApi con status 400: los mensajes de la API debajo de cada campo (error.cuerpo trae
-    //           { campo: ["mensaje", ...] }: unirlos con join(" ") y guardarlos con setErrores) y el aviso
-    //           "La API rechazó el producto: revisen los campos marcados."
-    //         - ErrorApi con 401 o 403: "Necesitas una llave válida para dar de alta productos."
-    //         - otro ErrorApi: `La API respondió con un error (${error.status}).`
-    //         - cualquier otro error (fetch no pudo conectar): "No se pudo conectar con la API."
-    //         Lo escrito en el formulario NO se borra si algo falla.
   }
 
   // Las propiedades de cada campo controlado: id (para el label), name, value y onChange.
