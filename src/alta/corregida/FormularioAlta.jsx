@@ -127,7 +127,7 @@ export default function FormularioAlta({ llave, onCreado }) {
         <p className={`alert ${aviso.tipo === "exito" ? "alert-success" : "alert-danger"} mt-3 mb-0`}>{aviso.texto}</p>
       )}
       <div className="mt-3">
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-primary" disabled={enviando}>
           {enviando ? "Guardando…" : "Guardar producto"}
         </button>
       </div>
