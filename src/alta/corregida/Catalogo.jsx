@@ -26,7 +26,7 @@ export default function Catalogo({ llave }) {
         setError(true);
         setCargando(false);
       });
-  });
+  }, []);
 
   function agregar(nuevo) {
     setProductos((previos) => [...previos, nuevo]);
