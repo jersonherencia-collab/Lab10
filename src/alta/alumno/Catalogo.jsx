@@ -13,24 +13,24 @@ export default function Catalogo({ llave }) {
   const [estado, setEstado] = useState("cargando"); // "cargando" | "listo" | "error"
 
   useEffect(() => {
-    // TODO 3. Pedir la lista con listarProductos(): si llega, guardarla con setProductos y pasar a "listo";
-    //         si falla (.catch), pasar a "error". OJO con el segundo argumento de useEffect: la lista se pide
-    //         UNA sola vez, al montar el componente. ¿Qué pasa si no lo ponen? Miren la terminal de `npm run api`.
+    listarProductos()
+      .then((lista) => {
+        setProductos(lista);
+        setEstado("listo");
+      })
+      .catch(() => setEstado("error"));
   }, []);
 
   function agregar(nuevo) {
-    // TODO 4. Sumar al final de la lista el producto que devolvió la API, con un arreglo NUEVO (como en la
-    //         semana 9: nada de push). Pista: setProductos((previos) => ...).
+    setProductos((previos) => [...previos, nuevo]);
   }
 
   return (
     <section aria-labelledby="titulo-catalogo" className="mb-4">
       <h2 id="titulo-catalogo" className="h4">Catálogo</h2>
-      {/* TODO 5. Según `estado`:
-                  "cargando" → <p className="text-body-secondary">Cargando productos…</p>
-                  "error"    → <p className="alert alert-danger">No se pudo cargar el catálogo. ¿Está encendida la API?</p>
-                  "listo"    → la tabla (y solo entonces). */}
-      <TablaProductos productos={productos} />
+      {estado === "cargando" && <p className="text-body-secondary">Cargando productos…</p>}
+      {estado === "error" && <p className="alert alert-danger">No se pudo cargar el catálogo. ¿Está encendida la API?</p>}
+      {estado === "listo" && <TablaProductos productos={productos} />}
       <FormularioAlta llave={llave} onCreado={agregar} />
     </section>
   );
