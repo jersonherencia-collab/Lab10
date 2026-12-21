@@ -25,25 +25,39 @@ export default function FormularioAlta({ llave, onCreado }) {
   const [aviso, setAviso] = useState(null); // { tipo: "exito" | "error", texto }
   const [enviando, setEnviando] = useState(false);
 
-  // TODO 6. Un solo manejador de onChange para todos los campos: el `name` del campo dice qué propiedad de
-  //         `campos` cambia. Con un objeto NUEVO: setCampos((previos) => ({ ...previos, [name]: value })).
-  function cambiar(evento) {}
+  function cambiar(evento) {
+    const { name, value } = evento.target;
+    setCampos((previos) => ({ ...previos, [name]: value }));
+  }
 
   async function guardar(evento) {
-    // TODO 7. Lo primero, antes de cualquier await: que el navegador NO envíe el formulario por su cuenta
-    //         (si no, recarga la página y se pierde todo). Y si ya se está enviando, no hacer nada.
+    evento.preventDefault();
+    if (enviando) return;
     const encontrados = validar(campos);
     setErrores(encontrados);
     setAviso(null);
     if (Object.keys(encontrados).length > 0) return; // con errores no se llama a la API
 
-    // TODO 8. Marcar que se está enviando (el botón se desactiva) y, en un try / catch / finally:
-    //         - try: const nuevo = await crearProducto({ nombre, precio, stock, categoria, descripcion }, llave),
-    //           con el nombre, el precio y la descripción sin espacios de sobra (trim) y el stock y la categoría
-    //           como números. Luego onCreado(nuevo), vaciar el formulario y el aviso de éxito:
-    //           `Producto guardado: ${nuevo.nombre} (id ${nuevo.id}).`
-    //         - catch (error): TODO 14 (Parte 3).
-    //         - finally: dejar de enviar, pase lo que pase.
+    setEnviando(true);
+    try {
+      const nuevo = await crearProducto(
+        {
+          nombre: campos.nombre.trim(),
+          precio: campos.precio.trim(),
+          stock: Number(campos.stock),
+          categoria: Number(campos.categoria),
+          descripcion: campos.descripcion.trim(),
+        },
+        llave,
+      );
+      onCreado(nuevo);
+      setCampos(VACIO);
+      setAviso({ tipo: "exito", texto: `Producto guardado: ${nuevo.nombre} (id ${nuevo.id}).` });
+    } catch (error) {
+      // errores de la API (Parte 3)
+    } finally {
+      setEnviando(false);
+    }
 
     // TODO 14. (Parte 3) Qué decir según el error:
     //         - ErrorApi con status 400: los mensajes de la API debajo de cada campo (error.cuerpo trae
@@ -67,9 +81,7 @@ export default function FormularioAlta({ llave, onCreado }) {
   const error = (name) => errores[name] && <div className="invalid-feedback">{errores[name]}</div>;
 
   return (
-    // TODO 9. El formulario: aria-label="Alta de producto", noValidate y el evento onSubmit (no onClick en el
-    //         botón: así también se envía con Enter).
-    <form className="card card-body mt-3">
+    <form aria-label="Alta de producto" noValidate onSubmit={guardar} className="card card-body mt-3">
       <h3 className="h5">Dar de alta un producto</h3>
       <div className="row g-3">
         <div className="col-md-6">
@@ -91,7 +103,9 @@ export default function FormularioAlta({ llave, onCreado }) {
           <label htmlFor="alta-categoria" className="form-label">Categoría</label>
           <select {...campo("categoria")} className={`form-select${errores.categoria ? " is-invalid" : ""}`}>
             <option value="">Elige una categoría</option>
-            {/* TODO 10. Una <option> por cada categoría de `categorias`, con key y value = id, y el nombre. */}
+            {categorias.map((c) => (
+              <option key={c.id} value={c.id}>{c.nombre}</option>
+            ))}
           </select>
           {error("categoria")}
         </div>
@@ -105,10 +119,8 @@ export default function FormularioAlta({ llave, onCreado }) {
         <p className={`alert ${aviso.tipo === "exito" ? "alert-success" : "alert-danger"} mt-3 mb-0`}>{aviso.texto}</p>
       )}
       <div className="mt-3">
-        {/* TODO 11. Mientras se envía: el botón desactivado (disabled) y con el texto "Guardando…";
-                     si no, "Guardar producto". */}
-        <button type="submit" className="btn btn-primary">
-          Guardar producto
+        <button type="submit" className="btn btn-primary" disabled={enviando}>
+          {enviando ? "Guardando…" : "Guardar producto"}
         </button>
       </div>
     </form>
