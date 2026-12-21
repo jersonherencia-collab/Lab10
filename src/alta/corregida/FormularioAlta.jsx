@@ -35,7 +35,9 @@ export default function FormularioAlta({ llave, onCreado }) {
     setCampos((previos) => ({ ...previos, [name]: value }));
   }
 
-  async function guardar() {
+  async function guardar(evento) {
+    evento.preventDefault();
+    if (enviando) return;
     const encontrados = validar(campos);
     setErrores(encontrados);
     setAviso(null);
