@@ -1,0 +1,36 @@
+{
+  "name": "daer-s10-alta-de-productos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Laboratorio extra de la semana 10 (DAE remoto): el alta de productos en React, con eventos, una API y pruebas",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "api": "node scripts/api-falsa.mjs",
+    "dev": "vite",
+    "dev:ia": "vite --mode ia",
+    "dev:corregida": "vite --mode corregida",
+    "build": "vite build",
+    "duelo": "node scripts/duelo.mjs alumno",
+    "duelo:ia": "node scripts/duelo.mjs ia",
+    "duelo:corregida": "node scripts/duelo.mjs corregida",
+    "duelo:solucion": "node scripts/duelo.mjs solucion",
+    "corregida:iniciar": "node scripts/iniciar-corregida.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "jsdom": "^26.0.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}
