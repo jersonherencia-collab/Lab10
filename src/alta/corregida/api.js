@@ -25,5 +25,8 @@ export async function crearProducto(datos, llave) {
     },
     body: JSON.stringify(datos),
   });
+  if (!respuesta.ok) {
+    throw new ErrorApi(respuesta.status, await respuesta.json().catch(() => null));
+  }
   return respuesta.json();
 }
